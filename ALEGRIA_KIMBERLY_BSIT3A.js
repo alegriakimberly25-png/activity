@@ -1,301 +1,209 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  FlatList,
-  StyleSheet,
-  SafeAreaView,
-  Alert
-} from 'react-native';
+let students = ["Kimberly", "JL", "Dailyn"];
+let subjects = ["Math", "English", "Science"];
+let grades = [90, 85, 92];
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export default function App() {
-  const [tasks, setTasks] = useState([]);
-  const [taskInput, setTaskInput] = useState('');
-  const [isLoaded, setIsLoaded] = useState(false);
+// Object Literal 1
+const school = {
+    name: "XYZ College",
 
-  // Load saved tasks when the app starts
-  useEffect(() => {
-    loadTasks();
-  }, []);
+    location: "Manila",
+    studentsCount: 30
+};
 
-  // Read data from local storage
-  const loadTasks = async () => {
-    try {
-      const savedTasks = await AsyncStorage.getItem('myTasks');
+// Object Literal 2
+const schoolInfo = {
+    type: "Private School",
+    yearEstablished: 2005,
+    open: true
+};
 
-      if (savedTasks !== null) {
-        setTasks(JSON.parse(savedTasks));
-      }
-    } catch (error) {
-      console.log('Error loading tasks:', error);
-      Alert.alert('Error', 'Could not load saved tasks.');
-    } finally {
-      setIsLoaded(true);
-    }
-  };
+class Person {
 
-  // Save tasks to local storage whenever tasks change
-  useEffect(() => {
-    if (isLoaded) {
-      saveTasks();
-    }
-  }, [tasks, isLoaded]);
-
-  const saveTasks = async () => {
-    try {
-      await AsyncStorage.setItem('myTasks', JSON.stringify(tasks));
-    } catch (error) {
-      console.log('Error saving tasks:', error);
-      Alert.alert('Error', 'Could not save tasks.');
-    }
-  };
-
-  // Add a new task
-  const addTask = () => {
-    if (taskInput.trim() === '') {
-      Alert.alert('Notice', 'Please enter a task first.');
-      return;
+    // Constructor 1
+    constructor(name, age) {
+        this.name = name;
+        this.age = age;
     }
 
-    const newTask = {
-      id: Date.now().toString(),
-      title: taskInput.trim(),
-      completed: false
-    };
-
-    setTasks(previousTasks => [...previousTasks, newTask]);
-    setTaskInput('');
-  };
-
-  // Mark task as completed
-  const toggleTask = (id) => {
-    setTasks(previousTasks =>
-      previousTasks.map(task =>
-        task.id === id
-          ? { ...task, completed: !task.completed }
-          : task
-      )
-    );
-  };
-
-  // Delete a task
-  const deleteTask = (id) => {
-    setTasks(previousTasks =>
-      previousTasks.filter(task => task.id !== id)
-    );
-  };
-
-  // Display each task
-  const renderTask = ({ item }) => (
-    <View style={styles.taskCard}>
-      <TouchableOpacity
-        style={styles.taskDetails}
-        onPress={() => toggleTask(item.id)}
-      >
-        <Text style={styles.check}>
-          {item.completed ? '☑' : '☐'}
-        </Text>
-
-        <Text
-          style={[
-            styles.taskText,
-            item.completed && styles.completedTask
-          ]}
-        >
-          {item.title}
-        </Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        onPress={() => deleteTask(item.id)}
-        style={styles.deleteButton}
-      >
-        <Text style={styles.deleteText}>Delete</Text>
-      </TouchableOpacity>
-    </View>
-  );
-
-  if (!isLoaded) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.loading}>Loading saved tasks...</Text>
-      </SafeAreaView>
-    );
-  }
-
-  return (
-    <SafeAreaView style={styles.container}>
-
-      <Text style={styles.title}>My To-Do List</Text>
-      <Text style={styles.subtitle}>
-        Your tasks are saved on your device.
-      </Text>
-
-      {/* Input Section */}
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={styles.input}
-          placeholder="Enter a new task..."
-          value={taskInput}
-          onChangeText={setTaskInput}
-        />
-
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={addTask}
-        >
-          <Text style={styles.addButtonText}>Add</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Task Counter */}
-      <Text style={styles.counter}>
-        Total Tasks: {tasks.length} | Completed: {
-          tasks.filter(task => task.completed).length
-        }
-      </Text>
-
-      {/* Task List */}
-      <FlatList
-        data={tasks}
-        keyExtractor={item => item.id}
-        renderItem={renderTask}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>
-            No tasks yet. Add your first task!
-          </Text>
-        }
-      />
-
-      <Text style={styles.footer}>
-        Local Storage Enabled
-      </Text>
-
-    </SafeAreaView>
-  );
+    // Method 1
+    introduce() {
+        console.log("Hello! My name is " + this.name);
+        console.log("I am " + this.age + " years old.");
+    }
 }
 
-// Styles
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F1F5F9',
-    padding: 20,
-  },
+class Student extends Person {
 
-  title: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#1E293B',
-    marginTop: 30,
-  },
+    constructor(name, age, studentID, grade) {
+        super(name, age);
 
-  subtitle: {
-    fontSize: 14,
-    color: '#64748B',
-    marginBottom: 25,
-  },
+        // Encapsulation 1
+        this._studentID = studentID;
 
-  inputContainer: {
-    flexDirection: 'row',
-    marginBottom: 20,
-  },
+        this.grade = grade;
+    }
 
-  input: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    padding: 15,
-    borderRadius: 10,
-    fontSize: 15,
-  },
+    // Method 2
+    displayStudent() {
+        console.log(
+            "Student: " + this.name +
+            " | ID: " + this._studentID +
+            " | Grade: " + this.grade
+        );
 
-  addButton: {
-    backgroundColor: '#2563EB',
-    paddingHorizontal: 22,
-    justifyContent: 'center',
-    borderRadius: 10,
-    marginLeft: 8,
-  },
+    }
 
-  addButtonText: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-  },
+    // Encapsulation using getter
+    getStudentID() {
+        return this._studentID;
+    }
 
-  counter: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#475569',
-    marginBottom: 15,
-  },
+    // Encapsulation using setter
+    setStudentID(newID) {
+        this._studentID = newID;
+    }
+}
 
-  taskCard: {
-    backgroundColor: '#FFFFFF',
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
 
-  taskDetails: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
+class Teacher extends Person {
 
-  check: {
-    fontSize: 23,
-    marginRight: 10,
-    color: '#2563EB',
-  },
+    constructor(name, age, subject) {
+        super(name, age);
 
-  taskText: {
-    fontSize: 15,
-    color: '#1E293B',
-    flexShrink: 1,
-  },
+        // Encapsulation 2
+        this._salary = 25000;
 
-  completedTask: {
-    textDecorationLine: 'line-through',
-    color: '#94A3B8',
-  },
+        this.subject = subject;
+    }
 
-  deleteButton: {
-    backgroundColor: '#FEE2E2',
-    padding: 8,
-    borderRadius: 7,
-    marginLeft: 8,
-  },
+    // Method 3
+    teach() {
+        console.log(
+            this.name + " is teaching " + this.subject
+        );
+    }
 
-  deleteText: {
-    color: '#ac2323',
-    fontWeight: 'bold',
-    fontSize: 12,
-  },
+    // Encapsulation getter
+    getSalary() {
+        return this._salary;
 
-  emptyText: {
-    textAlign: 'center',
-    color: '#94A3B8',
-    marginTop: 40,
-    fontSize: 15,
-  },
+    }
 
-  loading: {
-    textAlign: 'center',
-    marginTop: 100,
-    fontSize: 18,
-  },
+    // Encapsulation setter
+    setSalary(newSalary) {
+        if (newSalary > 0) {
+            this._salary = newSalary;
+        }
+    }
+}
 
-  footer: {
-    textAlign: 'center',
-    color: '#16A34A',
-    marginVertical: 15,
-    fontWeight: 'bold',
-  },
+class School {
+
+    constructor(name) {
+        this.name = name;
+        this.students = [];
+    }
+
+    // Method 4
+    addStudent(student) {
+        this.students.push(student);
+    }
+
+    // Method 5
+    showStudents() {
+        console.log("\nStudents in " + this.name + ":");
+
+        for (let i = 0; i < this.students.length; i++) {
+            console.log(this.students[i].name);
+        }
+    }
+
+    // Method 6
+    checkGrade(student) {
+
+        if (student.grade >= 90) {
+            console.log(student.name + " has an excellent grade.");
+        }
+        else if (student.grade >= 75) {
+            console.log(student.name + " passed.");
+        }
+        else {
+            console.log(student.name + " failed.");
+        }
+    }
+
+    processStudents() {
+        for (let student of this.students) {
+            this.checkGrade(student);
+        }
+    }
+}
+
+// Object 1
+
+const student1 = new Student(
+    "Kimberly",
+    21,
+    "S001",
+    95
+);
+
+// Object 2
+const student2 = new Student(
+    "JL",
+    23,
+    "S002",
+    82
+);
+
+// Object 3
+const teacher1 = new Teacher(
+    "Mr. Cruz",
+    35,
+    "Mathematics"
+);
+
+const school1 = new School(
+    "XYZ College"
+);
+
+student1.introduce();
+student1.displayStudent();
+student2.displayStudent();
+teacher1.teach();
+
+console.log("\nStudent ID:");
+console.log(student1.getStudentID());
+
+student1.setStudentID("S100");
+console.log("New ID:", student1.getStudentID());
+
+console.log("\nTeacher Salary:");
+console.log(teacher1.getSalary());
+
+teacher1.setSalary(30000);
+console.log("New Salary:", teacher1.getSalary());
+
+school1.addStudent(student1);
+school1.addStudent(student2);
+school1.showStudents();
+school1.processStudents();
+
+console.log("\nSubjects:");
+
+
+subjects.forEach(function(subject) {
+    console.log(subject);
+});
+
+console.log("\nGrades:");
+grades.forEach(function(grade) {
+    console.log(grade);
+});
+
+console.log("\nStudent Names:");
+
+students.forEach(function(student) {
+    console.log(student);
 });
